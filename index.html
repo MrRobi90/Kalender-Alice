@@ -64,7 +64,7 @@ header p{margin:5px 0 0;font:italic 12px Arial,Helvetica,sans-serif;color:#d4709
 </div>
 <div class="bar"><span id="sum"></span><button class="pill" id="today">Heute</button><button class="pill" id="exp">⇩ Bild exportieren</button><button class="pill" id="undo" hidden>↶ Rückgängig</button></div>
 <div class="bar"><button class="pill" id="inst" hidden>⊕ App installieren</button><button class="pill" id="cfg">⚙ Verbindung</button><span id="gst">Verbinde …</span></div>
-<p class="hint"><span class="ver">Version 4</span><br>Tippe auf einen Tag, um Termine einzutragen. Alles wird online gespeichert und ist auf jedem Gerät mit diesem Link gleich.</p>
+<p class="hint"><span class="ver">Version 5</span><br>Tippe auf einen Tag, um Termine einzutragen. Alles wird online gespeichert und ist auf jedem Gerät mit diesem Link gleich.</p>
 </div>
 
 <style>
@@ -285,7 +285,7 @@ async function drawExport(){
     for(const e of o.e)items.push({t:fmt(e.t),x:e.x,c:okc(e.c)||dc});
     if(!items.length)continue;
     const k=items.length,one=k===1,lh=one?1.18:k>=3?1.04:1.1,top=one?cy+36:cy+31,ah=one?rh-40:rh-34,maxW=ww-12;
-    let base=Math.min(one?44:k===2?32:28,ah/(k*lh));
+    let base=Math.min(one?36:k===2?32:28,ah/(k*lh));
     const sz=items.map(it=>{let s=it.big&&k===1?Math.min(it.big,ah):base;x.font='bold '+s+'px '+F;const w=x.measureText(it.t).width;if(w>maxW)s*=maxW/w;return s});
     if(!one){const mn=Math.min(...sz);sz.fill(mn)}
     const tot=sz.reduce((a,s)=>a+s*lh,0);let y=one?top+(ah-tot)/2:top;
