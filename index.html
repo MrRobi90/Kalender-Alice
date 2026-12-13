@@ -64,7 +64,7 @@ header p{margin:5px 0 0;font:italic 12px Arial,Helvetica,sans-serif;color:#d4709
 </div>
 <div class="bar"><span id="sum"></span><button class="pill" id="today">Heute</button><button class="pill" id="exp">⇩ Bild exportieren</button><button class="pill" id="undo" hidden>↶ Rückgängig</button></div>
 <div class="bar"><button class="pill" id="inst" hidden>⊕ App installieren</button><button class="pill" id="cfg">⚙ Verbindung</button><span id="gst">Verbinde …</span></div>
-<p class="hint">Tippe auf einen Tag, um Termine einzutragen. Alles wird online gespeichert und ist auf jedem Gerät mit diesem Link gleich.</p>
+<p class="hint"><span class="ver">Version 3</span><br>Tippe auf einen Tag, um Termine einzutragen. Alles wird online gespeichert und ist auf jedem Gerät mit diesem Link gleich.</p>
 </div>
 
 <style>
@@ -92,6 +92,7 @@ dialog::backdrop{background:#2a101e66}
 .empty{color:var(--soft);font-size:14px;margin:0}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
 #toast.on{opacity:1}
+.ver{font-size:13px;opacity:.7}
 .gin{min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--bg)}
 #aerr{color:#c62828}
 a.dl{display:flex;align-items:center;justify-content:center;text-decoration:none}
@@ -361,7 +362,11 @@ let instEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#inst').hidden=false});
 $('#inst').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$('#inst').hidden=true};
 addEventListener('appinstalled',()=>{$('#inst').hidden=true;toast('App installiert')});
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded&&!dlg.open){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update()})}).catch(()=>{});
+}
 addEventListener('online',()=>flush());
 
 render();
