@@ -31,15 +31,15 @@ header p{margin:5px 0 0;font:italic 12px Arial,Helvetica,sans-serif;color:#d4709
 .wm{position:absolute;left:50%;top:53%;width:min(70%,470px);transform:translate(-50%,-50%);pointer-events:none;opacity:.16;mix-blend-mode:multiply}
 .wd,#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.55fr))}
 .wd span{background:var(--rose);text-align:center;font:600 13px Arial,Helvetica,sans-serif;color:var(--mauve);padding:7px 0;border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line)}
-.c{position:relative;min-height:84px;border:0;border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line);border-radius:0;background:transparent;padding:27px 3px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;text-align:center;overflow:hidden}
+.c{position:relative;min-height:84px;border:0;border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line);border-radius:0;background:transparent;padding:22px 3px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;text-align:center;overflow:hidden}
 .c.we{background:var(--we)}
 .c .n{position:absolute;top:4px;left:6px;font:700 14px Arial,Helvetica,sans-serif;color:var(--mauve)}
 .c.td{box-shadow:inset 0 0 0 2.5px var(--olive)}
-.c .t{font:700 15px/1.2 Arial,Helvetica,sans-serif;color:var(--ink);max-width:100%;overflow:hidden;white-space:nowrap}
+.c .t{font:700 16px/1.12 Arial,Helvetica,sans-serif;color:var(--ink);max-width:100%;overflow:hidden;white-space:nowrap}
 .c .t{letter-spacing:-.02em}
 .c .t.st{text-decoration:line-through 2.5px;opacity:.75}
 .c .more{font-size:13px;color:var(--soft)}
-.c .vl{font:700 21px/1.1 Arial,Helvetica,sans-serif;color:var(--ink);max-width:100%;white-space:nowrap;margin-top:6px}
+.c .vl{font:700 21px/1.1 Arial,Helvetica,sans-serif;color:var(--ink);max-width:100%;white-space:nowrap;margin-top:3px}
 .c .vl.ul{font-size:15px}
 .c .x{font:700 34px/1 Arial,Helvetica,sans-serif;color:var(--ink);margin-top:4px}
 @media(min-width:640px){.c{min-height:108px;padding-top:32px}.c .t{font-size:21px}.c .n{font-size:17px}.c .vl{font-size:32px}.c .vl.ul{font-size:24px}.c .x{font-size:46px}.wd span{font-size:15px}}
@@ -64,7 +64,7 @@ header p{margin:5px 0 0;font:italic 12px Arial,Helvetica,sans-serif;color:#d4709
 </div>
 <div class="bar"><span id="sum"></span><button class="pill" id="today">Heute</button><button class="pill" id="exp">⇩ Bild exportieren</button><button class="pill" id="undo" hidden>↶ Rückgängig</button></div>
 <div class="bar"><button class="pill" id="inst" hidden>⊕ App installieren</button><button class="pill" id="cfg">⚙ Verbindung</button><span id="gst">Verbinde …</span></div>
-<p class="hint"><span class="ver">Version 3</span><br>Tippe auf einen Tag, um Termine einzutragen. Alles wird online gespeichert und ist auf jedem Gerät mit diesem Link gleich.</p>
+<p class="hint"><span class="ver">Version 4</span><br>Tippe auf einen Tag, um Termine einzutragen. Alles wird online gespeichert und ist auf jedem Gerät mit diesem Link gleich.</p>
 </div>
 
 <style>
@@ -176,6 +176,7 @@ function render(){
   for(let i=off+n;i%7;i++)h+=em(i);
   $('#grid').innerHTML=h;
   for(const t of document.querySelectorAll('#grid .t,#grid .vl')){let f=parseFloat(getComputedStyle(t).fontSize);while(t.scrollWidth>t.clientWidth&&f>9){f-=.5;t.style.fontSize=f+'px'}}
+  for(const c of document.querySelectorAll('#grid .c')){const ts=[...c.querySelectorAll('.t')];if(ts.length>1){const mn=Math.min(...ts.map(t=>parseFloat(getComputedStyle(t).fontSize)));for(const t of ts)t.style.fontSize=mn+'px'}}
   $('#sum').textContent=cnt===1?'1 Termin in diesem Monat':cnt+' Termine in diesem Monat';
   $('#undo').hidden=!D.prev;
   try{localStorage.setItem(LK+'-view',vy+'-'+vm)}catch(e){}
@@ -283,12 +284,13 @@ async function drawExport(){
     if(o.s==='zu')items.push({t:'X',big:52,c:dc});else if(o.s==='voll')items.push({t:'voll',big:44,c:dc});else if(o.s==='urlaub')items.push({t:'Urlaub',big:36,c:dc});
     for(const e of o.e)items.push({t:fmt(e.t),x:e.x,c:okc(e.c)||dc});
     if(!items.length)continue;
-    const top=cy+36,ah=rh-40,maxW=ww-12;
-    const k=items.length;let base=Math.min(k===1?44:k===2?30:k===3?23:99,ah/(k*1.18));
+    const k=items.length,one=k===1,lh=one?1.18:k>=3?1.04:1.1,top=one?cy+36:cy+31,ah=one?rh-40:rh-34,maxW=ww-12;
+    let base=Math.min(one?44:k===2?32:28,ah/(k*lh));
     const sz=items.map(it=>{let s=it.big&&k===1?Math.min(it.big,ah):base;x.font='bold '+s+'px '+F;const w=x.measureText(it.t).width;if(w>maxW)s*=maxW/w;return s});
-    const tot=sz.reduce((a,s)=>a+s*1.18,0);let y=top+(ah-tot)/2;
+    if(!one){const mn=Math.min(...sz);sz.fill(mn)}
+    const tot=sz.reduce((a,s)=>a+s*lh,0);let y=one?top+(ah-tot)/2:top;
     x.textAlign='center';x.fillStyle='#111';x.strokeStyle='#111';
-    items.forEach((it,i)=>{const s=sz[i];x.fillStyle=x.strokeStyle=it.c||'#111';y+=s*1.18;x.font='bold '+s+'px '+F;const by=y-s*.18;x.fillText(it.t,cx+ww/2,by);
+    items.forEach((it,i)=>{const s=sz[i];x.fillStyle=x.strokeStyle=it.c||'#111';y+=s*lh;x.font='bold '+s+'px '+F;const by=y-s*(one?.18:.12);x.fillText(it.t,cx+ww/2,by);
       if(it.x){const w=x.measureText(it.t).width;x.lineWidth=Math.max(2,s*.12);x.beginPath();x.moveTo(cx+ww/2-w/2-2,by-s*.33);x.lineTo(cx+ww/2+w/2+2,by-s*.33);x.stroke()}});
   }
   return new Promise(r=>cv.toBlob(r,'image/png'));
